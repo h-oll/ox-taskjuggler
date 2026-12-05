@@ -429,9 +429,8 @@ TASKS is a list of headlines.  INFO is a plist used as a
 communication channel.  Return value is an alist between
 headlines and their associated ID.  IDs are hierarchical, which
 means they only need to be unique among the task siblings."
-  (let* (alist
-	 build-id			; For byte-compiler.
-         (build-id
+  (let (alist build-id)
+    (setq build-id
           (lambda (tasks local-ids)
             (org-element-map tasks 'headline
               (lambda (task)
@@ -439,7 +438,7 @@ means they only need to be unique among the task siblings."
                   (push id local-ids)
                   (push (cons task id) alist)
                   (funcall build-id (org-element-contents task) nil)))
-              info nil 'headline))))
+              info nil 'headline)))
     (funcall build-id tasks nil)
     alist))
 
