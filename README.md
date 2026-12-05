@@ -50,6 +50,15 @@ Org's normal exclusion rules, including `:noexport:`, apply. A task can then
 use `:ALLOCATE: ${GrantAPhd}`. The block defines text only: when the slots in
 the pool change, update the macro's list of alternatives as well.
 
+This placement is useful because TaskJuggler macros are global declarations
+and must be defined before resources and tasks that use them. Keeping the
+macro beside its position pool makes the Org source easier to maintain, but
+would otherwise place the declaration inside that resource's section in the
+exported plan. The exporter lifts `taskjuggler` blocks into the global section
+to preserve the source organization while producing valid declaration order.
+If all declarations are instead written at the top level, this relocation
+feature is not necessary.
+
 ## 2025-08-14
 In reply to [Issue #1](https://github.com/h-oll/ox-taskjuggler/issues/1), the exporter does not anymore create default resources and accounts when none are present, and don't allocate resources to tasks if none are allocated by the user. As a consequence, this breaks the tutorial in the sense that to obtain the first GANTT chart, the user needs to create at least one resource and allocates it to tasks. 
 
