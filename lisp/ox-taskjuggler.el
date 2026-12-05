@@ -656,6 +656,21 @@ doesn't include leading \"depends\"."
 
 ;;; Translator Functions
 
+(defun org-taskjuggler--global-export-blocks (tree info)
+  "Return TaskJuggler export blocks in TREE that are exportable under INFO.
+
+These blocks are emitted as global declarations, regardless of their
+position in the Org document."
+  (mapconcat
+   #'identity
+   (org-element-map tree 'export-block
+     (lambda (block)
+       (when (string-equal (downcase (org-element-property :type block))
+                           "taskjuggler")
+         (org-element-property :value block)))
+     info)
+   "\n"))
+
 (defun org-taskjuggler-project-plan (contents info)
   "Build TaskJuggler project plan.
 CONTENTS is ignored.  INFO is a plist holding export options.
@@ -670,6 +685,10 @@ Return complete project plan as a string in TaskJuggler syntax."
      (org-taskjuggler--build-project project info)
      ;; 3. Insert global properties.
      (org-element-normalize-string org-taskjuggler-default-global-properties)
+     ;; Org export blocks may be placed next to the resources they describe;
+     ;; TaskJuggler global declarations still need to precede tasks.
+     (org-element-normalize-string
+      (org-taskjuggler--global-export-blocks tree info))
      ;; 3.5. Insert accounts.  Provide a default one if none is
      ;;    specified.
      (let ((main-accounts
@@ -942,11 +961,7 @@ a unique id will be associated to it."
           (format "  depends %s\n"
                   (org-taskjuggler-format-dependencies depends task info)))
      (and allocate
-          (format "  purge %s\n  allocate %s\n"
-                  ;; Compatibility for previous TaskJuggler versions.
-                  (if (>= org-taskjuggler-target-version 3.0) "allocate"
-                    "allocations")
-                  allocate))
+          (format "  allocate %s\n" allocate))
      (and complete (format "  complete %s\n" complete))
      (and effort (format "  effort %s\n" effort))
      (and priority (format "  priority %s\n" priority))
